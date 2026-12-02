@@ -10,3 +10,14 @@
 
 
 # This file is used to insert initial data into the database.
+
+admin = User.find_or_initialize_by(email: "admin@example.com")
+
+admin.update!(
+  name: "System Admin",
+  username: "admin",
+  password: "admin123",
+  password_confirmation: "admin123",
+  role: :admin,
+  is_active: true
+)

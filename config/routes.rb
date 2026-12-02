@@ -8,7 +8,14 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
   # /users POST users#create
-  resources :users, only: [ :create ]
+  # resources :users, only: [ :create ]
+  # register
+
+  post "register", to: "users#create", as: "register"
+
+  # Authentication
+  post "login", to: "auth#create", as: :login
+  delete "logout", to: "auth#destroy", as: :logout
 
   # get "register", to: "users#new", as: "register"
 end
