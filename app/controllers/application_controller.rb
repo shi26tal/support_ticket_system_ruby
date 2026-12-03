@@ -19,6 +19,15 @@ class ApplicationController < ActionController::API
       return render json: { error: "Invalid or expired token" }, status: :unauthorized
     end
 
+    # it checks whether a database record exists with the same jti as the token.
+    # JwtDenylist is the table or model that store the revoked tokens. If a record exists, it means the token has been revoked and is no longer valid.
+    # tyo database ma hamiley deko token ko jti xa bhaney its revoked and we return an error.
+    if JwtDenylist.exists?(jti: decoded[:jti])
+      return render json: {
+        error: "Token has been revoked"
+      }, status: :unauthorized
+    end
+
     # find the user using the decoded user_id and set it to @current_user
     @current_user = User.find_by(id: decoded[:user_id])
 

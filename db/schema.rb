@@ -10,12 +10,12 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_052835) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_111157) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "agent_categories", force: :cascade do |t|
-    t.bigint "agent_id", null: false
+    t.uuid "agent_id", null: false
     t.bigint "category_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -32,10 +32,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_052835) do
     t.index ["name"], name: "index_categories_on_name", unique: true
   end
 
+  create_table "jwt_denylists", force: :cascade do |t|
+    t.uuid "jti", null: false
+    t.datetime "exp", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["jti"], name: "index_jwt_denylists_on_jti", unique: true
+  end
+
   create_table "messages", force: :cascade do |t|
     t.text "body", null: false
     t.bigint "ticket_id", null: false
-    t.bigint "user_id", null: false
+    t.uuid "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["ticket_id"], name: "index_messages_on_ticket_id"
@@ -46,8 +54,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_052835) do
     t.string "subject", null: false
     t.text "description", null: false
     t.string "status", null: false
-    t.bigint "customer_id", null: false
-    t.bigint "assigned_to_id"
+    t.uuid "customer_id", null: false
+    t.uuid "assigned_to_id"
     t.bigint "category_id", null: false
     t.datetime "resolved_at"
     t.datetime "closed_at"
@@ -58,7 +66,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_052835) do
     t.index ["customer_id"], name: "index_tickets_on_customer_id"
   end
 
-  create_table "users", force: :cascade do |t|
+  create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.string "username", null: false
     t.string "email", null: false

@@ -3,7 +3,10 @@ class JsonWebToken
 
   # self.encode means we can call it directly using JsonWebToken.encode
   def self.encode(payload, exp = 24.hours.from_now)
+    payload = payload.dup # duplicate the payload to avoid modifying the original hash
+
     payload[:exp] = exp.to_i
+    payload[:jti] = SecureRandom.uuid # jti is a unique identifier for the token. It helps us identify and revoke tokens if needed.
 
     # generate token
     JWT.encode(payload, SECRET_KEY)
