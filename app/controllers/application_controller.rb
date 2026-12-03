@@ -41,4 +41,32 @@ class ApplicationController < ActionController::API
       render json: { error: "Your account has been deactivated" }, status: :unauthorized
     end
   end
+
+  # authorize the role of the user
+
+  def authorize_admin!
+    # if current_user.role != "admin"
+    # if current_user.admin hoina bhaney run this code
+    unless current_user.admin?
+      render json: {
+        error: "You are not authorized"
+      }, status: :forbidden
+    end
+  end
+
+  def authorize_agent!
+    unless current_user.agent?
+      render json: {
+        error: "You are not authorized"
+      }, status: :forbidden
+    end
+  end
+
+  def authorize_customer!
+    unless current_user.customer?
+      render json: {
+        error: "You are not authorized"
+      }, status: :forbidden
+    end
+  end
 end

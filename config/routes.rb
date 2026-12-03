@@ -17,5 +17,8 @@ Rails.application.routes.draw do
   post "login", to: "auth#create", as: :login
   delete "logout", to: "auth#destroy", as: :logout
 
+  # tickets
+  resources :tickets, only: [ :index, :create ]
+  resources :categories, only: [ :index, :create, :update ]
   # get "register", to: "users#new", as: "register"
 end
