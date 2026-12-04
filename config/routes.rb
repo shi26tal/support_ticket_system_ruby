@@ -20,5 +20,11 @@ Rails.application.routes.draw do
   # tickets
   resources :tickets, only: [ :index, :create ]
   resources :categories, only: [ :index, :create, :update ]
+
+  # POST /agents/:id/categories
+  # categories_agent POST   /agents/:id/categories(.:format)        agents#categories
+  resources :agents, only: [ :index, :create, :update ] do
+    post :categories, to: "agents#assign_categories", on: :member
+  end
   # get "register", to: "users#new", as: "register"
 end

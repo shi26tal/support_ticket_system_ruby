@@ -21,6 +21,16 @@ class TicketsController < ApplicationController
   def create
     # create a new ticket using the strong parameters defined in ticket_params. This ensures that only the allowed attributes (subject, description, category_id) are used to create the ticket.
     ticket = Ticket.new(ticket_params)
+
+    # check the category_id is valid or not. If not valid return error and is_active is true or not. If not active return error
+    category = Category.find_by(id: ticket.category_id, is_active: true)
+
+    if category.nil?
+      return render json: {
+        errors: [ "Category not found or inactive" ]
+      }, status: :unprocessable_entity
+    end
+
     # assign the ticket to current user
     # current_user is set by the authenticate_user! method, which decodes the JWT token and finds the corresponding user in the database. This ensures that the ticket is associated with the user who is currently logged in.
     ticket.customer = current_user
