@@ -36,6 +36,11 @@ class TicketsController < ApplicationController
     ticket.customer = current_user
 
     if ticket.save
+
+      # We first need a successfully created ticket. Then the service checks eligible agents and assigns one.
+      # If no eligible agent exists, the ticket will still be created successfully with assigned_to_id: nil.
+      TicketAssignmentService.new(ticket).assign
+
       render json: ticket, status: :created
     else
       render json: {
