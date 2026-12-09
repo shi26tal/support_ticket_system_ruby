@@ -79,9 +79,48 @@ class AgentsController < ApplicationController
     }, status: :ok
   end
 
-  # PATCH /agents/:id
-  def update
+# PATCH /agents/:id
+
+
+# PATCH /agents/:id
+def update
+  agent = User.find_by(id: params[:id])
+
+  if agent.nil? || !agent.agent?
+    return render json: { errors: "Agent not found" },
+                  status: :not_found
   end
+
+  was_active = agent.is_active?
+
+  User.transaction do
+    agent.update!(params.expect(agent: [ :is_active ]))
+
+    # Reassign unfinished tickets when an active agent is deactivated
+    if was_active && !agent.is_active?
+      unfinished_tickets = agent.assigned_tickets.where(
+        status: [ :open, :in_progress, :pending ]
+      )
+
+      unfinished_tickets.each do |ticket|
+        TicketAssignmentService.new(ticket).assign
+      end
+    end
+  end
+
+  render json: {
+    message: "Agent updated successfully",
+    agent: agent.as_json(
+      only: [ :id, :name, :username, :role, :is_active ]
+    )
+  }, status: :ok
+
+rescue ActiveRecord::RecordInvalid => e
+  render json: {
+    errors: e.record.errors.full_messages
+  }, status: :unprocessable_entity
+end
+
 
   private
   def agent_params

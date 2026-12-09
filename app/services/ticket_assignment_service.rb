@@ -33,9 +33,11 @@ class TicketAssignmentService
   def assign
     agent = least_busy_agent
 
-    return if agent.nil?
+    # return if agent.nil?
+    # If an eligible agent exists, their ID is saved. If no eligible agent exists, assigned_to_id becomes nil. The ticket's status remains unchanged.
 
-    @ticket.update(assigned_to: agent)
+    # update! raises an exception if the update fails
+    @ticket.update!(assigned_to: agent)
   end
 end
 
