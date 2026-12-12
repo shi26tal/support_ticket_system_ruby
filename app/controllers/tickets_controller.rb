@@ -3,19 +3,46 @@ class TicketsController < ApplicationController
   before_action :authenticate_user!
 
   # GET /tickets
+  # def index
+  #   if current_user.admin?
+  #     tickets = Ticket.all
+  #     # This generates a database query that retrieves only tickets belonging to the logged-in customer.
+  #     # current_user.id comes from verifying the JWT token and finding the user in the database. It ensures that users can only see their own tickets.
+  #   elsif current_user.agent?
+  #     tickets = Ticket.where(assigned_to_id: current_user.id)
+  #   else
+  #     tickets = Ticket.where(customer_id: current_user.id)
+  #   end
+
+  #   render json: tickets, status: :ok
+  # end
+
+
+  # GET /tickets
   def index
     if current_user.admin?
-      tickets = Ticket.all
-      # This generates a database query that retrieves only tickets belonging to the logged-in customer.
-      # current_user.id comes from verifying the JWT token and finding the user in the database. It ensures that users can only see their own tickets.
+      tickets = Ticket.includes(:assigned_to).all
+
     elsif current_user.agent?
-      tickets = Ticket.where(assigned_to_id: current_user.id)
+      tickets = Ticket.includes(:assigned_to).where(
+        assigned_to_id: current_user.id
+      )
     else
-      tickets = Ticket.where(customer_id: current_user.id)
+      tickets = Ticket.includes(:assigned_to).where(
+        customer_id: current_user.id
+      )
     end
 
-    render json: tickets, status: :ok
+    # this is details about who is assigned to which ticket and who created that ticket
+    render json: tickets.as_json(
+      include: {
+        assigned_to: {
+          only: [ :id, :name, :username ]
+        }
+      }
+    ), status: :ok
   end
+
 
   # POST /tickets
   def create
@@ -42,6 +69,71 @@ class TicketsController < ApplicationController
       TicketAssignmentService.new(ticket).assign
 
       render json: ticket, status: :created
+    else
+      render json: {
+        errors: ticket.errors.full_messages
+      }, status: :unprocessable_entity
+    end
+  end
+
+  # PATCH /tickets/:id
+  def update
+    # Find the ticket.
+    ticket = Ticket.find_by(id: params[:id])
+
+    # Check whether the ticket exists.
+    if ticket.nil?
+      return render json: {
+        errors: [ "Ticket not found" ]
+      }, status: :not_found
+    end
+
+    # Check user permissions.
+    # If the logged-in user is an agent, we check whether the ticket belongs to them.
+    if current_user.agent?
+      unless ticket.assigned_to_id == current_user.id
+        return render json: {
+          errors: [ "You can only update tickets assigned to you" ]
+        }, status: :forbidden
+      end
+      # If the user isn't an agent or an admin, they are not allowed to update the ticket. This blocks customers.
+    elsif !current_user.admin?
+      return render json: {
+        errors: [ "You are not authorized to update tickets" ]
+      }, status: :forbidden
+    end
+
+    # Extract the requested status.
+    new_status = params.expect(ticket: [ :status ])[:status]
+
+    # Check whether the status exists.
+    # Ticket.statuses gives us the available enum mappings.
+    unless Ticket.statuses.key?(new_status)
+      return render json: {
+        errors: [ "Invalid ticket status" ]
+      }, status: :unprocessable_entity
+    end
+
+    # Check whether the transition is allowed.
+    unless ticket.can_transition_to?(new_status)
+      return render json: {
+        errors: [ "Cannot change status from #{ticket.status} to #{new_status}" ]
+      }, status: :unprocessable_entity
+    end
+
+    # Update the database.
+    # Return the response.
+    if ticket.update(status: new_status)
+      render json: {
+        message: "Ticket status updated successfully",
+        ticket: ticket.as_json(
+          include: {
+            assigned_to: {
+              only: [ :id, :name, :username ]
+            }
+          }
+        )
+      }, status: :ok
     else
       render json: {
         errors: ticket.errors.full_messages

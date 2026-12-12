@@ -18,7 +18,9 @@ Rails.application.routes.draw do
   delete "logout", to: "auth#destroy", as: :logout
 
   # tickets
-  resources :tickets, only: [ :index, :create ]
+  resources :tickets, only: [ :index, :create, :update ] do
+    resources :messages, only: [ :index, :create ]
+  end
   resources :categories, only: [ :index, :create, :update ]
 
   # POST /agents/:id/categories
