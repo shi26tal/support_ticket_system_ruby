@@ -1,8 +1,10 @@
 class JsonWebToken
   SECRET_KEY = Rails.application.credentials.dig(:jwt, :secret_key) # secret aauxa
 
+   ACCESS_TOKEN_LIFETIME = 15.minutes
+
   # self.encode means we can call it directly using JsonWebToken.encode
-  def self.encode(payload, exp = 24.hours.from_now)
+  def self.encode(payload, exp = ACCESS_TOKEN_LIFETIME.from_now)
     payload = payload.dup # duplicate the payload to avoid modifying the original hash
 
     payload[:exp] = exp.to_i

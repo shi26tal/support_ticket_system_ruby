@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::API
+  # cookies
+  include ActionController::Cookies
   # It creates a method that lets us read an instance variable. @current_user objeect
   attr_reader :current_user
   # ! = It will stop the request if authentication fails.

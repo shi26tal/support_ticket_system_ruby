@@ -16,6 +16,8 @@ Rails.application.routes.draw do
   # Authentication
   post "login", to: "auth#create", as: :login
   delete "logout", to: "auth#destroy", as: :logout
+  # refresh token
+  post "refresh", to: "auth#refresh"
 
   # tickets
   resources :tickets, only: [ :index, :create, :update ] do

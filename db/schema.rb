@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_111157) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_081904) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,6 +50,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_111157) do
     t.index ["user_id"], name: "index_messages_on_user_id"
   end
 
+  create_table "refresh_tokens", force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "token_digest", null: false
+    t.uuid "family_id", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.bigint "replaced_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_refresh_tokens_on_expires_at"
+    t.index ["family_id"], name: "index_refresh_tokens_on_family_id"
+    t.index ["replaced_by_id"], name: "index_refresh_tokens_on_replaced_by_id"
+    t.index ["token_digest"], name: "index_refresh_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_refresh_tokens_on_user_id"
+  end
+
   create_table "tickets", force: :cascade do |t|
     t.string "subject", null: false
     t.text "description", null: false
@@ -83,6 +99,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_111157) do
   add_foreign_key "agent_categories", "users", column: "agent_id"
   add_foreign_key "messages", "tickets"
   add_foreign_key "messages", "users"
+  add_foreign_key "refresh_tokens", "refresh_tokens", column: "replaced_by_id"
+  add_foreign_key "refresh_tokens", "users"
   add_foreign_key "tickets", "categories"
   add_foreign_key "tickets", "users", column: "assigned_to_id"
   add_foreign_key "tickets", "users", column: "customer_id"

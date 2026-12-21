@@ -16,6 +16,10 @@ class User < ApplicationRecord
           class_name: "Ticket",
           foreign_key: "assigned_to_id"
 
+
+  # one user has many token
+  has_many :refresh_tokens, dependent: :destroy
+
   # hash based enum
   # Rails enum restricts the role to the defined values.
   enum :role, {
