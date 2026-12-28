@@ -54,6 +54,13 @@ class MessagesController < ApplicationController
       }, status: :forbidden
     end
 
+    # prevent messages on closed tickets
+    if ticket.closed?
+      return render json: {
+        errors: [ "Cannot send messages to a closed ticket" ]
+      }, status: :unprocessable_entity
+    end
+
     # create the message
     message = ticket.messages.new(
       body: params.expect(:body),

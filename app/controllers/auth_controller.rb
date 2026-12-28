@@ -124,6 +124,17 @@ class AuthController < ApplicationController
       denylist.exp = Time.at(decoded[:exp])
     end
 
+  # Revoke the refresh-token family.
+  RefreshTokenService.revoke(cookies[:refresh_token])
+
+  # Delete the refresh cookie from the browser.
+  cookies.delete(
+    :refresh_token,
+    path: "/",
+    secure: Rails.env.production?,
+    same_site: :lax
+  )
+
     render json: {
       message: "Logout successful"
     }, status: :ok

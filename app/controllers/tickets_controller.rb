@@ -19,25 +19,29 @@ class TicketsController < ApplicationController
 
 
   # GET /tickets
+
   def index
     if current_user.admin?
-      tickets = Ticket.includes(:assigned_to).all
+      tickets = Ticket.includes(:assigned_to, :category).all
 
     elsif current_user.agent?
-      tickets = Ticket.includes(:assigned_to).where(
+      tickets = Ticket.includes(:assigned_to, :category).where(
         assigned_to_id: current_user.id
       )
+
     else
-      tickets = Ticket.includes(:assigned_to).where(
+      tickets = Ticket.includes(:assigned_to, :category).where(
         customer_id: current_user.id
       )
     end
 
-    # this is details about who is assigned to which ticket and who created that ticket
     render json: tickets.as_json(
       include: {
         assigned_to: {
           only: [ :id, :name, :username ]
+        },
+        category: {
+          only: [ :id, :name ]
         }
       }
     ), status: :ok
