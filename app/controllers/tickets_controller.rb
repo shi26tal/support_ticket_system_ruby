@@ -22,15 +22,15 @@ class TicketsController < ApplicationController
 
   def index
     if current_user.admin?
-      tickets = Ticket.includes(:assigned_to, :category).all
+      tickets = Ticket.includes(:assigned_to, :category, :customer).all
 
     elsif current_user.agent?
-      tickets = Ticket.includes(:assigned_to, :category).where(
+      tickets = Ticket.includes(:assigned_to, :category, :customer).where(
         assigned_to_id: current_user.id
       )
 
     else
-      tickets = Ticket.includes(:assigned_to, :category).where(
+      tickets = Ticket.includes(:assigned_to, :category, :customer).where(
         customer_id: current_user.id
       )
     end
@@ -42,6 +42,9 @@ class TicketsController < ApplicationController
         },
         category: {
           only: [ :id, :name ]
+        },
+        customer: {
+          only: [ :id, :name, :username ]
         }
       }
     ), status: :ok

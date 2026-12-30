@@ -31,4 +31,6 @@ Rails.application.routes.draw do
     post :categories, to: "agents#assign_categories", on: :member
   end
   # get "register", to: "users#new", as: "register"
+
+  get "activities", to: "activities#index"
 end
