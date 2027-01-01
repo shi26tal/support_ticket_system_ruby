@@ -25,6 +25,9 @@ Rails.application.routes.draw do
   end
   resources :categories, only: [ :index, :create, :update ]
 
+  # to displat the list of customers for admin and agents. Admin can see all customers, agents can see only the customers assigned to them. Customers can see only themselves.
+  resources :customers, only: [ :index ]
+
   # POST /agents/:id/categories
   # categories_agent POST   /agents/:id/categories(.:format)        agents#categories
   resources :agents, only: [ :index, :create, :update ] do
